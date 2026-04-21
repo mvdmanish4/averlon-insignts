@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Issues analysis</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; line-height: 1.45; }
+    pre { background: #0b1020; color: #e5e7eb; padding: 12px; border-radius: 8px; overflow: auto; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    img { max-width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <div id="out"></div>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    const md = "# Top 5 most detected issues (by `Title` row count)\n\nThere is no dedicated **CVE** column in `Issues_export.csv`. The closest stable identifier is **`Title`**, so \u201cmost detected\u201d here means **most rows sharing the same `Title`** (same issue text repeated across packages/images).\n\nCounts below were **verified locally** against `Issues_export.csv` in this workspace.\n\n## Top 5\n\n| Rank | Detections | Title |\n|---:|---:|---|\n| 1 | 106 | During chain building, the amount of work that is done is not correctl \u2026 |\n| 2 | 102 | net/url: Incorrect parsing of IPv6 host literals in net/url |\n| 3 | 101 | crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption |\n| 4 | 99 | crypto/x509: golang: Panic when validating certificates with DSA public keys in crypto/x509 |\n| 5 | 99 | encoding/pem: Quadratic complexity when parsing some invalid inputs in encoding/pem |\n\n## Graph (Mermaid)\n\n```mermaid\nxychart-beta\n    title \"Top 5 issues by row count (same Title)\"\n    x-axis [\"Chain building work\", \"net/url IPv6 literals\", \"crypto/tls resume bug\", \"crypto/x509 DSA panic\", \"encoding/pem quadratic\"]\n    y-axis \"Rows\" 0 --> 120\n    bar [106, 102, 101, 99, 99]\n```\n\n```mermaid\nflowchart TB\n  A[Top issue titles] --> B[Chain building / work miscount<br/>106 rows]\n  A --> C[net/url IPv6 host literals<br/>102 rows]\n  A --> D[crypto/tls cert validation on resume<br/>101 rows]\n  A --> E[crypto/x509 DSA panic<br/>99 rows]\n  A --> F[encoding/pem quadratic parse<br/>99 rows]\n```\n";
+    mermaid.initialize({ startOnLoad: false, securityLevel: "loose" });
+
+    function renderMermaidBlocks(root) {
+      const codes = Array.from(root.querySelectorAll("pre code[class*='mermaid']"));
+      codes.forEach((code) => {
+        const pre = code.parentElement;
+        const graph = code.textContent;
+        const id = "m" + Math.random().toString(16).slice(2);
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.id = id;
+        holder.textContent = graph;
+        pre.replaceWith(holder);
+      });
+      return mermaid.run({ querySelector: ".mermaid" });
+    }
+
+    const html = marked.parse(md, { mangle: false, headerIds: false });
+    document.getElementById("out").innerHTML = html;
+    renderMermaidBlocks(document.getElementById("out")).catch((e) => {
+      console.error(e);
+      document.getElementById("out").insertAdjacentHTML("beforebegin", "<pre>Mermaid render error: " + String(e) + "</pre>");
+    });
+  </script>
+</body>
+</html>
